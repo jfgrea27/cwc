@@ -1,6 +1,5 @@
-
 build:
-	gcc src/main.c -o build/cwc
+	gcc -Iinclude src/*.c -o build/cwc
 
 run args: build
 	./build/cwc {{args}}

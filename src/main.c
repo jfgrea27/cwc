@@ -1,20 +1,8 @@
 #include <stdio.h>
 #include <ctype.h>
+#include "include/counter.h"
 
-// CLI flags
-enum Action {
-    WORD_COUNT = 1 << 0,
-    LINE_COUNT = 1 << 1,
-};
-
-const char* get_action_name(int action) {
-    switch (action) {
-        case WORD_COUNT: return "words";
-        case LINE_COUNT: return "lines";
-        default: return "unknown";
-    }
-}
-int get_action(char *flag) {
+enum Action get_action(char *flag) {
     int action = 0;
     if (flag[0] == '-') {
         flag++;
@@ -28,48 +16,22 @@ int get_action(char *flag) {
                 action = LINE_COUNT;
                 break;
             default:
-                return -1;
+                return INVALID_ACTION;
         }
         flag++;
     }
     return action;
 }
 
-int count_action(int action, FILE *file) {
-    int count = 0;
-    char c;
-    while ((c = fgetc(file)) != EOF) {
-        switch (action) {
-            case WORD_COUNT
-            :
-                if (isspace(c)) {
-                    count++;
-                }
-                break;
-            case LINE_COUNT:
-                if (c == '\n') {
-                    count++;
-                }
-                break;
-            default:
-                return -1;
-        }
-    }
-    // count the last word/line
-    count++;
-
-    return count;
-}
-
 int main(int argc, char *argv[]) {
     
-    int action = 0;
+    enum Action action = INVALID_ACTION;
     FILE *file = NULL;
     char* filename = NULL;
 
     if (argc > 1 && argv[1][0] == '-') {
         action = get_action(argv[1]);
-        if (action == -1) {
+        if (action == INVALID_ACTION) {
             printf("Invalid action: %s\n", argv[1]);
             return 1;
         }
